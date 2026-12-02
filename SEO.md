@@ -7,14 +7,14 @@ Production origin: https://trackit.harazizsingh.com
 - Route metadata and product facts live in `src/lib/seo.ts`.
 - Public pages include canonical URLs, social cards, and linked WebSite, WebPage, and WebApplication JSON-LD.
 - The homepage FAQ is visible to visitors and generated from the same facts as its FAQPage schema.
-- The root defaults to `noindex, follow`; public marketing routes explicitly opt into indexing. Account and personal workspace pages are excluded from the sitemap.
+- Each application route declares its own robots directive; the shared root layout does not emit a conflicting `noindex` tag. All current routes are public browser-only pages and are eligible for indexing.
 - `public/robots.txt` permits crawling, including of noindex pages so crawlers can read that directive. This does not change authentication or authorize access to private data.
-- `public/sitemap.xml` lists only public informational pages. Update it when those routes change. URL fragments are not separate pages.
+- `public/sitemap.xml` lists all public routes. Update it when those routes change. URL fragments are not separate pages.
 - `public/social-card.png` is a static 1200 × 630 preview image.
 
 ## Verification and maintenance
 
-After deployment, check page source for canonical URLs and parse the JSON-LD, fetch `/robots.txt` and `/sitemap.xml`, and verify account pages stay non-indexable. Check structured data with Schema.org Validator; Google only supports some schema types as rich results, and FAQ rich results have restricted eligibility.
+After deployment, check page source for canonical URLs and parse the JSON-LD, fetch `/robots.txt` and `/sitemap.xml`, and verify each public route has an indexable robots directive. Check structured data with Schema.org Validator; Google only supports some schema types as rich results, and FAQ rich results have restricted eligibility.
 
 Submit the sitemap in Google Search Console and Bing Webmaster Tools using the site owner's accounts. Inspect the indexed homepage and check hosting/CDN crawler rules; repository changes cannot override a CDN block. Track organic visits, AI referrals, and conversions where analytics are already available. Revisit content and sample AI-search citations quarterly. A third-party audit score does not establish actual citation visibility, and indexing or citations are not guaranteed.
 
@@ -24,7 +24,7 @@ Keep product descriptions factual. Do not add invented reviews, prices, credenti
 
 Production build and TypeScript checks pass before and after the changes. ESLint passes for all changed TypeScript files. All 8 existing tests pass. Browser smoke check: assignments load and the add-assignment dialog opens and cancels successfully.
 
-Local HTTP checks verify one canonical URL, one robots meta tag, one H1 on each public page, valid JSON-LD, visible FAQ/schema agreement, public-only sitemap URLs, crawler configuration, social image delivery, and non-indexable 404 responses. Workspace/account routes remain noindex and contain no public product JSON-LD.
+Local HTTP checks verify one canonical URL, one robots meta tag, one H1 on each public page, valid JSON-LD, visible FAQ/schema agreement, public-only sitemap URLs, crawler configuration, social image delivery, and non-indexable 404 responses.
 
 The repository-wide baseline lint already fails with 8,826 formatting errors and 14 warnings. This change does not attempt an unrelated whole-project formatting cleanup.
 

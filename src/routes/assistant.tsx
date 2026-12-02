@@ -8,7 +8,7 @@ export const Route = createFileRoute("/assistant")({
       description:
         "Use TrackIt’s browser-side Study Copilot to add assignments, prioritize deadlines, and suggest study plans without a live language model.",
       path: "/assistant",
-      index: false,
+      index: true,
     }),
   component: AssistantPage,
 });

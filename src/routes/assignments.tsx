@@ -31,7 +31,7 @@ export const Route = createFileRoute("/assignments")({
       description:
         "Add, edit, filter, and complete assignments in your browser-local workspace. Track courses, deadlines, effort, and task priorities.",
       path: "/assignments",
-      index: false,
+      index: true,
     }),
   component: AssignmentsPage,
 });

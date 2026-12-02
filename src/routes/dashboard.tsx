@@ -8,7 +8,7 @@ export const Route = createFileRoute("/dashboard")({
       description:
         "Review your assignments, approaching deadlines, completed tasks, and study priorities in your browser-local TrackIt dashboard.",
       path: "/dashboard",
-      index: false,
+      index: true,
     }),
   component: Dashboard,
 });
