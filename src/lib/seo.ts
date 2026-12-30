@@ -57,36 +57,43 @@ export function pageHead({
 } = {}) {
   const url = new URL(path, site.origin).href;
   const image = `${site.origin}/social-card.png`;
-  const graph: Record<string, unknown>[] = [
-    {
-      "@type": "WebSite",
-      "@id": `${site.origin}/#website`,
-      url: `${site.origin}/`,
-      name: site.name,
-      inLanguage: "en",
-      about: { "@id": `${site.origin}/#application` },
-    },
-    {
-      "@type": "WebApplication",
-      "@id": `${site.origin}/#application`,
-      name: site.name,
-      url: `${site.origin}/`,
-      description: site.description,
-      applicationCategory: site.category,
-      operatingSystem: "Web browser",
-      featureList: site.features,
-    },
-    {
-      "@type": "WebPage",
-      "@id": `${url}#webpage`,
-      url,
-      name: title,
-      description,
-      inLanguage: "en",
-      isPartOf: { "@id": `${site.origin}/#website` },
-      about: { "@id": `${site.origin}/#application` },
-    },
-  ];
+  const graph: Record<string, unknown>[] = [];
+  if (home) {
+    graph.push(
+      {
+        "@type": "WebSite",
+        "@id": `${site.origin}/#website`,
+        url: `${site.origin}/`,
+        name: site.name,
+        inLanguage: "en",
+        about: { "@id": `${site.origin}/#application` },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${site.origin}/#application`,
+        name: site.name,
+        url: `${site.origin}/`,
+        description: site.description,
+        applicationCategory: site.category,
+        operatingSystem: "Web browser",
+        featureList: site.features,
+      },
+    );
+  }
+  graph.push({
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: "en",
+    ...(home
+      ? {
+          isPartOf: { "@id": `${site.origin}/#website` },
+          about: { "@id": `${site.origin}/#application` },
+        }
+      : {}),
+  });
   if (home)
     graph.push({
       "@type": "FAQPage",

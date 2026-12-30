@@ -1,0 +1,16 @@
+# TrackIt
+
+> TrackIt is a browser-based student assignment tracker and portfolio demo. Assignments are saved in this browser's local storage; there are no accounts, server storage, cloud sync, or reminders. The Study Copilot is rule-based and does not run a live language model.
+
+## Pages
+
+- [Project home](https://trackit.harazizsingh.com/): Overview of assignment tracking, deadline prioritization, and rule-based study planning.
+- [Dashboard](https://trackit.harazizsingh.com/dashboard): Assignment summary, upcoming deadlines, weekly workload, and today's focus.
+- [Assignments](https://trackit.harazizsingh.com/assignments): Add, edit, filter, complete, delete, and reset assignments.
+- [Study Copilot](https://trackit.harazizsingh.com/assistant): Rule-based Study Copilot for priorities and study plans.
+- [About](https://trackit.harazizsingh.com/about): Project explanation and companion Python project note.
+
+## Notes
+
+- Data stays in the browser using local storage; clearing browser data removes saved assignments.
+- Study Copilot uses browser-side rules, not a live language model, and sends no scheduled notifications.

@@ -1,4 +1,5 @@
 node_modules/
+.commandcode/
 .output/
 .tanstack/
 .nitro/

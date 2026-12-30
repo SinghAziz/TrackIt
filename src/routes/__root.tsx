@@ -80,38 +80,50 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: () => ({
-      meta: [
-        { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { name: "author", content: "EMBER" },
-        { property: "og:site_name", content: "TrackIt" },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap",
-        },
-        {
-          rel: "stylesheet",
-          href: appCss,
-        },
-        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-        {
-          rel: "icon",
-          href: "/favicon-32.png",
-          type: "image/png",
-          sizes: "32x32",
-        },
-        {
-          rel: "apple-touch-icon",
-          href: "/apple-touch-icon.png",
-          sizes: "180x180",
-        },
-      ],
-    }),
+    head: ({ matches }) => {
+      const notFound = matches.some(
+        (match) => match._notFound || match.status === "notFound",
+      );
+      return {
+        meta: [
+          { charSet: "utf-8" },
+          { name: "viewport", content: "width=device-width, initial-scale=1" },
+          { name: "author", content: "EMBER" },
+          ...(notFound ? [{ name: "robots", content: "noindex, follow" }] : []),
+          { property: "og:site_name", content: "TrackIt" },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+        links: [
+          {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;800&display=swap",
+          },
+          {
+            rel: "stylesheet",
+            href: appCss,
+          },
+          { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+          {
+            rel: "icon",
+            href: "/favicon-32.png",
+            type: "image/png",
+            sizes: "32x32",
+          },
+          {
+            rel: "apple-touch-icon",
+            href: "/apple-touch-icon.png",
+            sizes: "180x180",
+          },
+        ],
+      };
+    },
+    headers: ({ matches }) => {
+      const notFound = matches.some(
+        (match) => match._notFound || match.status === "notFound",
+      );
+      return notFound ? { "X-Robots-Tag": "noindex, follow" } : undefined;
+    },
     shellComponent: RootShell,
     component: RootComponent,
     notFoundComponent: NotFoundComponent,

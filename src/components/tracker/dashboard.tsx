@@ -20,14 +20,32 @@ import {
   Lightbulb,
   CheckCheck,
 } from "lucide-react";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { deadlineLabel, isOverdue, isToday, ranked, type Assignment } from "@/lib/assignments";
+import {
+  deadlineLabel,
+  isOverdue,
+  isToday,
+  ranked,
+  type Assignment,
+} from "@/lib/assignments";
 import { useTracker } from "./store";
 import { Assistant } from "./assistant";
 import { AssignmentForm } from "./assignment-form";
-export function PriorityBadge({ priority }: { priority: Assignment["priority"] }) {
+export function PriorityBadge({
+  priority,
+}: {
+  priority: Assignment["priority"];
+}) {
   return (
     <span className={`priority priority-${priority.toLowerCase()}`}>
       <span className="size-1 rounded-full bg-current" />
@@ -61,17 +79,53 @@ export function CourseIcon({ course }: { course: string }) {
 export function Dashboard() {
   const { assignments, now, ready, toggle } = useTracker();
   const [adding, setAdding] = useState(false);
+  const hour = now.getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const heading = (
+    <div className="page-heading">
+      <div>
+        {ready && (
+          <div className="flex gap-2 items-center mb-2 text-[10px] text-muted-foreground">
+            <CalendarDays className="size-3" />
+            {now.toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </div>
+        )}
+        <h1>
+          {ready ? (
+            <>
+              {greeting}, Aziz <span className="font-normal">☀</span>
+            </>
+          ) : (
+            "Assignment dashboard"
+          )}
+        </h1>
+        <p>Let’s make room for what matters. Here’s your academic week.</p>
+      </div>
+      <Button onClick={() => setAdding(true)} disabled={!ready}>
+        <Plus />
+        Add assignment
+      </Button>
+    </div>
+  );
   if (!ready)
     return (
-      <div aria-label="Loading assignments" className="space-y-6">
-        <Skeleton className="h-16 w-2/3" />
-        <div className="summary-grid">
-          {[1, 2, 3, 4].map((v) => (
-            <Skeleton key={v} className="h-36" />
-          ))}
+      <>
+        {heading}
+        <div aria-label="Loading assignments" className="space-y-6">
+          <div className="summary-grid">
+            {[1, 2, 3, 4].map((v) => (
+              <Skeleton key={v} className="h-36" />
+            ))}
+          </div>
+          <Skeleton className="h-96" />
         </div>
-        <Skeleton className="h-96" />
-      </div>
+      </>
     );
   const active = assignments.filter((a) => a.status !== "Completed");
   const completed = assignments.length - active.length;
@@ -79,7 +133,9 @@ export function Dashboard() {
   const upcoming = active.filter(
     (a) => new Date(a.deadline) > now && !isToday(a.deadline, now),
   ).length;
-  const sorted = [...active].sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline));
+  const sorted = [...active].sort(
+    (a, b) => Date.parse(a.deadline) - Date.parse(b.deadline),
+  );
   const focus = ranked(assignments, now).slice(0, 3);
   const weekStart = new Date(now);
   weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -90,36 +146,18 @@ export function Dashboard() {
     const dayTasks = assignments.filter((a) => isToday(a.deadline, d));
     return {
       day: d.toLocaleDateString("en-US", { weekday: "short" }),
-      hours: dayTasks.filter((a) => a.status !== "Completed").reduce((n, a) => n + a.effort, 0),
-      completed: dayTasks.filter((a) => a.status === "Completed").reduce((n, a) => n + a.effort, 0),
+      hours: dayTasks
+        .filter((a) => a.status !== "Completed")
+        .reduce((n, a) => n + a.effort, 0),
+      completed: dayTasks
+        .filter((a) => a.status === "Completed")
+        .reduce((n, a) => n + a.effort, 0),
     };
   });
   const workload = week.reduce((n, d) => n + d.hours, 0);
-  const hour = now.getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="flex gap-2 items-center mb-2 text-[10px] text-muted-foreground">
-            <CalendarDays className="size-3" />
-            {now.toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </div>
-          <h1>
-            {greeting}, Aziz <span className="font-normal">☀</span>
-          </h1>
-          <p>Let’s make room for what matters. Here’s your academic week.</p>
-        </div>
-        <Button onClick={() => setAdding(true)}>
-          <Plus />
-          Add assignment
-        </Button>
-      </div>
+      {heading}
       <div className="summary-grid">
         {[
           {
@@ -153,12 +191,16 @@ export function Dashboard() {
         ].map(({ label, value, note, icon: Icon, color }) => (
           <div className="panel summary-card" key={label}>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-muted-foreground font-medium">{label}</p>
+              <p className="text-[11px] text-muted-foreground font-medium">
+                {label}
+              </p>
               <span className={`summary-icon ${color}`}>
                 <Icon className="size-4" />
               </span>
             </div>
-            <div className="summary-number">{String(value).padStart(2, "0")}</div>
+            <div className="summary-number">
+              {String(value).padStart(2, "0")}
+            </div>
             <p className="text-[9px] text-muted-foreground">{note}</p>
           </div>
         ))}
@@ -170,7 +212,9 @@ export function Dashboard() {
               <h2 className="panel-title">
                 <CalendarDays className="size-4 text-muted-foreground" />
                 Upcoming deadlines
-                <span className="priority bg-secondary text-muted-foreground">{active.length}</span>
+                <span className="priority bg-secondary text-muted-foreground">
+                  {active.length}
+                </span>
               </h2>
               <Button variant="link" asChild size="sm">
                 <Link to="/assignments">
@@ -203,7 +247,8 @@ export function Dashboard() {
                       {a.title}
                     </p>
                     <p className="task-meta">
-                      {a.course} <span className="mx-1">·</span> {a.effort}h effort
+                      {a.course} <span className="mx-1">·</span> {a.effort}h
+                      effort
                     </p>
                   </div>
                   <PriorityBadge priority={a.priority} />
@@ -243,7 +288,11 @@ export function Dashboard() {
                   barSize={25}
                   margin={{ top: 10, right: 6, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid stroke="var(--border)" vertical={false} strokeDasharray="3 4" />
+                  <CartesianGrid
+                    stroke="var(--border)"
+                    vertical={false}
+                    strokeDasharray="3 4"
+                  />
                   <XAxis
                     dataKey="day"
                     axisLine={false}
@@ -274,7 +323,12 @@ export function Dashboard() {
                       ) : null
                     }
                   />
-                  <Bar dataKey="completed" name="Completed" stackId="a" fill="var(--accent)" />
+                  <Bar
+                    dataKey="completed"
+                    name="Completed"
+                    stackId="a"
+                    fill="var(--accent)"
+                  />
                   <Bar
                     dataKey="hours"
                     name="Upcoming"
@@ -310,7 +364,9 @@ export function Dashboard() {
                 <Target className="text-primary size-4" />
                 Today’s focus
               </h2>
-              <span className="priority bg-accent text-primary">Smart picks</span>
+              <span className="priority bg-accent text-primary">
+                Smart picks
+              </span>
             </div>
             <p className="px-[22px] text-[10px] text-muted-foreground pb-1">
               Your next steps, ordered by deadline, priority, and effort.
@@ -325,7 +381,11 @@ export function Dashboard() {
                     {a.effort}h <span className="mx-1">·</span>
                     <span
                       className={
-                        isOverdue(a, now) ? "text-destructive" : i === 0 ? "text-warning" : ""
+                        isOverdue(a, now)
+                          ? "text-destructive"
+                          : i === 0
+                            ? "text-warning"
+                            : ""
                       }
                     >
                       {isOverdue(a, now)
@@ -373,7 +433,12 @@ export function Dashboard() {
             ? `${completed} assignments behind you. You’re making progress — keep going.`
             : "Every finished assignment is a step forward. You’ve got this."}
         </p>
-        <Button asChild variant="link" size="sm" className="ml-auto hidden sm:flex">
+        <Button
+          asChild
+          variant="link"
+          size="sm"
+          className="ml-auto hidden sm:flex"
+        >
           <Link to="/about">
             About TrackIt
             <ArrowRight className="size-3" />

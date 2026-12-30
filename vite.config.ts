@@ -11,5 +11,20 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // Prerender the five public routes. The static sitemap in public/ stays the only sitemap.
+    prerender: {
+      enabled: true,
+      crawlLinks: false,
+      failOnError: true,
+      maxRedirects: 1,
+    },
+    pages: [
+      { path: "/" },
+      { path: "/dashboard" },
+      { path: "/assignments" },
+      { path: "/assistant" },
+      { path: "/about" },
+    ],
+    sitemap: { enabled: false },
   },
 });
